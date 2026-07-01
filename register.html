@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Регистрация - Корочки.есть</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-light bg-light">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">
+                <img src="лого.png" alt="логотип" height="40">
+                Корочки.есть
+            </a>
+            <div class="collapse navbar-collapse">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link" href="index.html">Главная</a></li>
+                    <li class="nav-item"><a class="nav-link" href="login.html">Войти</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="register.html">Регистрация</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-5">
+        <div class="row justify-content-center">
+            <div class="col-md-6">
+                <div class="card shadow">
+                    <div class="card-header bg-primary text-white text-center">
+                        <h3>Регистрация</h3>
+                        <p class="mb-0">Заполните все поля для создания аккаунта</p>
+                    </div>
+                    <div class="card-body">
+                        <form id="registerForm">
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Логин <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="login" required>
+                                <div class="form-text">Только латиница и цифры, минимум 6 символов</div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Пароль <span class="text-danger">*</span></label>
+                                <input type="password" class="form-control" id="password" required>
+                                <div class="form-text">Пароль должен содержать минимум 8 символов</div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">ФИО <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="fullName" required>
+                                <div class="form-text">Только кириллица прописью</div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Телефон <span class="text-danger">*</span></label>
+                                <input type="tel" class="form-control" id="phone" required>
+                                <div class="form-text">Формат: 8(XXX)XXX-XX-XX</div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Email <span class="text-danger">*</span></label>
+                                <input type="email" class="form-control" id="email" required>
+                                <div class="form-text">Введите корректный адрес электронной почты</div>
+                            </div>
+                            <div id="errorMessage" class="alert alert-danger d-none"></div>
+                            <button type="submit" class="btn btn-primary btn-lg w-100">Зарегистрироваться</button>
+                        </form>
+                        <div class="text-center mt-3">
+                            <a href="login.html" class="text-decoration-none">Уже есть аккаунт? Войти</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="bg-light text-center py-3 mt-5">
+        <p class="mb-0">&copy; 2026 Корочки.есть - курсы дополнительного образования</p>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/script.js"></script>
+    <script>
+        document.getElementById('registerForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const login = document.getElementById('login').value.trim();
+            const password = document.getElementById('password').value;
+            const fullName = document.getElementById('fullName').value.trim();
+            const phoneRaw = document.getElementById('phone').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const errorDiv = document.getElementById('errorMessage');
+
+            const loginRegex = /^[a-zA-Z0-9]{6,}$/;
+            const passwordRegex = /^.{8,}$/;
+            const fioRegex = /^[А-Яа-я\s]{2,}$/;
+            const phoneDigits = phoneRaw.replace(/\D/g, '');
+            const phoneRegex = /^8\d{10}$/;
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+            errorDiv.classList.add('d-none');
+
+            if (!loginRegex.test(login)) {
+                errorDiv.textContent = 'Логин должен содержать только латиницу и цифры, минимум 6 символов.';
+                errorDiv.classList.remove('d-none');
+                return;
+            }
+            if (!passwordRegex.test(password)) {
+                errorDiv.textContent = 'Пароль должен содержать минимум 8 символов.';
+                errorDiv.classList.remove('d-none');
+                return;
+            }
+            if (!fioRegex.test(fullName)) {
+                errorDiv.textContent = 'ФИО должно содержать только кириллицу и пробелы.';
+                errorDiv.classList.remove('d-none');
+                return;
+            }
+            if (!phoneRegex.test(phoneDigits)) {
+                errorDiv.textContent = 'Телефон должен быть в формате 8(XXX)XXX-XX-XX';
+                errorDiv.classList.remove('d-none');
+                return;
+            }
+            if (!emailRegex.test(email)) {
+                errorDiv.textContent = 'Введите корректный email.';
+                errorDiv.classList.remove('d-none');
+                return;
+            }
+
+            const users = Storage.getUsers();
+            if (users.some(u => u.login === login)) {
+                errorDiv.textContent = 'Пользователь с таким логином уже существует.';
+                errorDiv.classList.remove('d-none');
+                return;
+            }
+
+            users.push({
+                login,
+                password,
+                fullName,
+                phone: phoneDigits,
+                email
+            });
+            Storage.setUsers(users);
+
+            Storage.setCurrentUser({
+                login,
+                fullName,
+                phone: phoneDigits,
+                email
+            });
+
+            alert('Регистрация успешна!');
+            window.location.href = 'my-requests.html';
+        });
+    </script>
+</body>
+</html>

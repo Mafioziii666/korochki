@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Вход - Корочки.есть</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-light bg-light">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">
+                <img src="лого.png" alt="логотип" height="40">
+                Корочки.есть
+            </a>
+            <div class="collapse navbar-collapse">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link" href="index.html">Главная</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="login.html">Войти</a></li>
+                    <li class="nav-item"><a class="nav-link" href="register.html">Регистрация</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-5">
+        <div class="row justify-content-center">
+            <div class="col-md-6">
+                <div class="card shadow">
+                    <div class="card-header bg-primary text-white text-center">
+                        <h3>Вход в систему</h3>
+                    </div>
+                    <div class="card-body">
+                        <form id="loginForm">
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Логин</label>
+                                <input type="text" class="form-control" id="login" value="user123" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Пароль</label>
+                                <input type="password" class="form-control" id="password" value="123456" required>
+                            </div>
+                            <div id="errorMessage" class="alert alert-danger d-none"></div>
+                            <button type="submit" class="btn btn-primary btn-lg w-100">Войти</button>
+                        </form>
+                        <div class="text-center mt-3">
+                            <a href="register.html" class="text-decoration-none">Нет аккаунта? Зарегистрируйтесь</a>
+                        </div>
+                        <hr>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="bg-light text-center py-3 mt-5">
+        <p class="mb-0">&copy; 2026 Корочки.есть - курсы дополнительного образования</p>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/script.js"></script>
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const login = document.getElementById('login').value.trim();
+            const password = document.getElementById('password').value.trim();
+            const errorDiv = document.getElementById('errorMessage');
+
+            const result = loginUser(login, password);
+            if (result.success) {
+                if (result.user.login === 'Admin') {
+                    window.location.href = 'admin-panel.html';
+                } else {
+                    window.location.href = 'my-requests.html';
+                }
+            } else {
+                errorDiv.textContent = result.message;
+                errorDiv.classList.remove('d-none');
+            }
+        });
+    </script>
+</body>
+</html>

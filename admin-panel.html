@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Панель администратора — Корочки.есть</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .status-badge {
+            font-size: 0.9rem;
+            padding: 0.4rem 0.8rem;
+        }
+        .action-cell {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .action-cell select {
+            width: 160px;
+        }
+        @media (max-width: 576px) {
+            .action-cell {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .action-cell select {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">
+                <img src="лого.png" alt="логотип" height="40" />
+                Корочки.есть
+            </a>
+            <div class="collapse navbar-collapse">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link active" href="admin-panel.html">Все заявки</a></li>
+                    <li class="nav-item"><a class="nav-link" href="#" onclick="logoutUser()">Выйти</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <div class="row">
+            <div class="col-12">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h1 class="display-5">Панель администратора</h1>
+                    <span class="badge bg-danger fs-6">Admin</span>
+                </div>
+                <p class="text-muted">Управление заявками пользователей</p>
+            </div>
+        </div>
+
+        <div class="row mt-3 mb-4">
+            <div class="col-md-6 mx-auto">
+                <div class="card border-danger">
+                    <div class="card-header bg-danger text-white">
+                        <h5 class="mb-0">Статистика заявок</h5>
+                    </div>
+                    <div class="card-body" id="statsContainer">
+                        <div class="row text-center">
+                            <div class="col-4">
+                                <h3 class="text-warning" id="statNew">0</h3>
+                                <p class="text-muted">Новые</p>
+                            </div>
+                            <div class="col-4">
+                                <h3 class="text-primary" id="statLearning">0</h3>
+                                <p class="text-muted">В обучении</p>
+                            </div>
+                            <div class="col-4">
+                                <h3 class="text-success" id="statCompleted">0</h3>
+                                <p class="text-muted">Завершено</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mt-3">
+            <div class="col-12">
+                <div class="table-responsive">
+                    <table class="table table-hover table-bordered" id="requestsTable">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>№</th>
+                                <th>Пользователь</th>
+                                <th>Курс</th>
+                                <th>Дата начала</th>
+                                <th>Способ оплаты</th>
+                                <th>Статус</th>
+                                <th>Действия</th>
+                            </tr>
+                        </thead>
+                        <tbody id="requestsBody">
+                        </tbody>
+                    </table>
+                </div>
+                <p class="text-muted small" id="emptyMessage" style="display:none;">Заявок пока нет.</p>
+            </div>
+        </div>
+    </div>
+
+    <footer class="bg-dark text-white text-center py-3 mt-5">
+        <p class="mb-0">&copy; 2026 Корочки.есть — Панель администратора</p>
+        <p class="mb-0 small">Доступ только для администраторов</p>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/script.js"></script>
+    <script>
+        function renderRequests() {
+            const requests = getAllRequests();
+            const tbody = document.getElementById('requestsBody');
+            const emptyMsg = document.getElementById('emptyMessage');
+
+            if (requests.length === 0) {
+                tbody.innerHTML = '';
+                emptyMsg.style.display = 'block';
+                updateStats([]);
+                return;
+            }
+            emptyMsg.style.display = 'none';
+
+            const sorted = [...requests].sort((a, b) => b.id - a.id);
+
+            tbody.innerHTML = sorted.map((req, index) => {
+                const userName = getUserFullName(req.userId);
+                const statusClass = getStatusBadgeClass(req.status);
+
+                return `
+                    <tr data-id="${req.id}">
+                        <td>${index + 1}</td>
+                        <td>${userName}</td>
+                        <td>${req.course}</td>
+                        <td>${formatDate(req.date)}</td>
+                        <td><span class="badge ${req.payment === 'Наличными' ? 'bg-success' : 'bg-info'}">${req.payment}</span></td>
+                        <td><span class="badge ${statusClass} status-badge">${req.status}</span></td>
+                        <td>
+                            <div class="action-cell">
+                                <select class="form-select form-select-sm status-select" data-id="${req.id}">
+                                    <option value="Новая" ${req.status === 'Новая' ? 'selected' : ''}>Новая</option>
+                                    <option value="Идет обучение" ${req.status === 'Идет обучение' ? 'selected' : ''}>Идет обучение</option>
+                                    <option value="Обучение завершено" ${req.status === 'Обучение завершено' ? 'selected' : ''}>Обучение завершено</option>
+                                </select>
+                                <button class="btn btn-sm btn-primary update-status-btn" data-id="${req.id}">Обновить</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            updateStats(requests);
+
+            document.querySelectorAll('.update-status-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const id = parseInt(this.dataset.id);
+                    const select = document.querySelector(`.status-select[data-id="${id}"]`);
+                    if (select) {
+                        const result = updateRequestStatus(id, select.value);
+                        if (result.success) {
+                            renderRequests();
+                        } else {
+                            alert(result.message);
+                        }
+                    }
+                });
+            });
+        }
+
+        function updateStats(requests) {
+            const newCount = requests.filter(r => r.status === 'Новая').length;
+            const learningCount = requests.filter(r => r.status === 'Идет обучение').length;
+            const completedCount = requests.filter(r => r.status === 'Обучение завершено').length;
+
+            document.getElementById('statNew').textContent = newCount;
+            document.getElementById('statLearning').textContent = learningCount;
+            document.getElementById('statCompleted').textContent = completedCount;
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            if (!requireAdmin()) return;
+            renderRequests();
+
+            setInterval(renderRequests, 5000);
+        });
+    </script>
+</body>
+</html>
